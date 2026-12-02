@@ -36,7 +36,7 @@ otherwise run `pip install PySide6-Essentials`.
 | Compare strategies | `validation/compare_strategies.py` | protocols on the validation examples |
 | Image tools | `prepare_band_png.py`, `inspect_png.py`, `digitize_bands.py`, `strategy_advisor.py` | picture / structure |
 
-![Family fit: manifest editor](../manual/gui_figs/gui_family_editor.jpg)
+![Family fit: manifest editor with a TiSe₂ family whose Ti and K stay fixed (`freeze: Ti K`), and its results](../manual/gui_figs/gui_family_editor.jpg)
 
 ![Family fit: results of the shared fit](../manual/gui_figs/gui_family.jpg)
 

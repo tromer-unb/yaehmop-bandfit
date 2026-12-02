@@ -1179,7 +1179,9 @@ def run_gui():
                 pats = ["*.png", "*/*.png", "*/*/*.png", "systems/*/fitting/*.png"]
                 for pat in pats:
                     for p in sorted(d.glob(pat)):
-                        if "/work/" in str(p) or p in figs:
+                        # skip the scratch folder of the optimizer (fit/work/...), not every path that
+                        # merely contains a "work" directory (e.g. /home/user/work/project)
+                        if "work" in p.relative_to(d).parts[:-1] or p in figs:
                             continue
                         figs.append(p)
             prefer = ["family_overview.png", "bands_on_original.png", "bands_full_comparison.png", "bands_comparison.png",
