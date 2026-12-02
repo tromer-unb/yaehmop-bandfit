@@ -1087,6 +1087,14 @@ work with the original YAeHMOP; $s/p$ shells need the fork (section on installat
 \cmd{huckel-NP.dat} and the WanTiBEXOS interface of the fork support double-zeta $p$ (checked with
 \cmd{wtb.x}: $3\times10^{-5}$~eV within 3~eV of $E_F$).
 
+\paragraph{Frozen parameters (\cmd{--freeze}).} \cmd{--freeze "Ti K"} (\cmd{[fit] freeze}, \cmd{freeze:} in a family
+manifest) keeps parameters at their start values (the \cmd{--start-from} table and its $K$) and leaves them out of the
+optimized vector: \cmd{K}, an element (\cmd{Ti}: every Ti parameter), a shell (\cmd{Ti:d}) or one parameter
+(\cmd{S:p:zeta1}; keys \cmd{Hii}, \cmd{zeta1}, \cmd{zeta2}, \cmd{ratio}). \cmd{fit.json} still records the whole vector and
+lists them under \cmd{frozen}. It transfers one element between compositions: with the Ti and $K$ of a TiS$_2$ family
+(HSE06, slabs 1L--5L and bulk) frozen, fitting only the four Se parameters of TiSe$_2$ reached the TiS$_2$ quality (0.15~eV
+on the four valence and four conduction bands nearest $E_F$) and beat a fit with every parameter free.
+
 \subsection{Best validation of each material}\label{sec:refine-results}
 \cmd{validation/compare\_strategies.py} refits every example with several protocols (\cmd{frontier-de}, \cmd{window-de},
 \cmd{window-ga}, \cmd{window-cmaes}, \cmd{window-ga-basis}; 2000 YAeHMOP calls) and the targeted refinements of
@@ -1377,6 +1385,7 @@ objective, metallic ones the metal objective, in the same fit) and structure + i
 n_pairs: 1
 objective_settings: {window_min: -2, window_max: 2}   # optional, [objective] keys
 basis_add: "S:d"                                      # optional; basis_dz: "S:p" too
+# start_from: fit/   start_K: 1.78   freeze: Ti K     # optional: keep Ti and K at the start values
 defaults:                       # applied to every DFT member (a member may override them)
   dft_code: vasp
   spin_channel: average         # up | down | average
@@ -1407,7 +1416,7 @@ DFT members take, per member, under \cmd{defaults:} or in the \cmd{[reference]} 
 \cmd{workers}, \cmd{parallel}, \cmd{fast\_budget}, \cmd{alternating\_rounds}. Per member also \cmd{overlap\_radius} (bulk phases
 can use a smaller radius than slabs, or \cmd{auto}) and \cmd{objective\_settings}, merged over the global ones (e.g.
 \cmd{segment\_weights} only for slabs whose k path differs from the bulk one). Options: every optimizer of \cmd{bands\_fit.py},
-\cmd{--objective}, \cmd{--basis-add}, \cmd{--basis-dz}, \cmd{--start-from}, \cmd{--workers} (members are computed in parallel),
+\cmd{--objective}, \cmd{--basis-add}, \cmd{--basis-dz}, \cmd{--start-from}, \cmd{--freeze}, \cmd{--workers} (members are computed in parallel),
 \cmd{--parallel}, \cmd{--fast-budget}, \cmd{--no-export}. With \cmd{basis\_dz} and \cmd{start\_from} the diffuse tail starts
 almost equal to the inner function ($\zeta_2=\zeta_1-0.15$, $c_2/c_1=0.05$), so the first evaluation reproduces the starting
 table. The graphical interface has an editor for the manifest (section~\ref{sec:gui}).
@@ -1498,6 +1507,7 @@ cif, input\_file & structure (any format of section~\ref{sec:structure}) and INI
 --objective & \cmd{frontier}, \cmd{window} (DFT default) or \cmd{metal} \\
 --basis-add, --basis-dz & extra shells (\cmd{"S:d"}, \cmd{auto}); double-zeta shells (\cmd{"S:p"}) \\
 --start-from & start (and centre the bounds) at an earlier fit \\
+--freeze & parameters kept at their start values (\cmd{"Ti K"}, \cmd{"Ti:d"}) \\
 --fitting-dir & folder of the standard fit outputs (default \cmd{OUTDIR/fitting}) \\
 --image, --png & reference image or CSV instead of \cmd{[reference] image} \\
 --pairs \{1,2,3,4\} & valence and conduction bands on \emph{each} side \\

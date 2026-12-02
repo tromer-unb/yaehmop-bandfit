@@ -903,6 +903,7 @@ def dft_main(args,parser,config,inputs,dft_dir):
          "overlap_min_eig":float(fit.get("overlap_min_eig","1e-3")),
          "objective":obj,"objective_settings":obj_set,"basis_add":basis_add,
          "basis_dz":args.basis_dz or fit.get("basis_dz",fallback=""),
+         "freeze":args.freeze or fit.get("freeze",fallback=""),
          "systems":[entry]}
     start=args.start_from or (fit.get("start_from") and csv_path(fit["start_from"],inputs.parent))
     if start:
@@ -1013,6 +1014,9 @@ def main():
     parser.add_argument("--basis-dz",default=None,
                         help="shells made double-zeta (inner exponent + fitted diffuse tail), e.g. \"S:p Te:p\" "
                              "([fit] basis_dz); s/p need a bind with double-zeta p (ac-dias/yaehmop fork)")
+    parser.add_argument("--freeze",default=None,
+                        help="parameters kept at their start values (start_from table and K), e.g. \"Ti K\" "
+                             "(every Ti parameter and K), \"Ti:d\", \"S:p:zeta1\" ([fit] freeze)")
     parser.add_argument("--start-from",type=Path,default=None,
                         help="fitting/ folder of an earlier fit: start from its parameters (and basis), with "
                              "the search bounds centred there ([fit] start_from)")

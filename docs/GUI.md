@@ -47,7 +47,7 @@ typed: *Add DFT folders…* (several folders at once; the package is detected an
 get `spin_channel: average`), *Add picture member…* (structure, INI and picture), *Duplicate*, *Remove*;
 the table holds every per-member key (`role`, `weight`, `spin_channel`, `metallic`, `semicore`,
 `overlap_radius`, `objective_settings` such as `segment_weights: '0:3'`). Shared settings: `n_pairs`,
-`objective`, `overlap_radius` (or `auto`), `basis_add`, `basis_dz`, `start_from`, `objective_settings`,
+`objective`, `overlap_radius` (or `auto`), `basis_add`, `basis_dz`, `start_from`, `start_K`, `freeze` (e.g. `Ti K`), `objective_settings`,
 `parallel`, `fast_budget`, `alternating_rounds`, and the `defaults:` of the DFT members. *Run* saves the
 manifest (to the chosen file or `OUTDIR/family_manifest.yaml`) and starts `family_fit.py`; *Load…* reads an
 existing manifest. The results show `family_overview.png`, the figures of every member
@@ -64,7 +64,7 @@ tooltip. Free-text fields with typical values (budget, `basis_add`, energy windo
 colors, `soc_shells`, overlap radius (`auto`), `basis_dz`, `segment_weights`, `w_split`, `semicore`, `parallel`, …) have a **drop-down list** (▾) of them and stay editable; in
 *Fit to DFT* the `dft_file` list holds the band files of the chosen folder, and `--only` of *Compare
 strategies* lists the validation examples. A new option added to a command appears automatically. The two fit tasks also have the
-INI file as a form (`[reference]` with `spin_channel` up/down/average and `semicore`; `[band_path]`; `[fit]` with `basis_dz`, `overlap_radius` = `auto`, `overlap_radius_tol`/`_max`, `parallel`, `fast_budget`, `alternating_rounds`; `[objective]` with `w_split` and `segment_weights`) with *Load INI*, *Save
+INI file as a form (`[reference]` with `spin_channel` up/down/average and `semicore`; `[band_path]`; `[fit]` with `basis_dz`, `freeze`, `overlap_radius` = `auto`, `overlap_radius_tol`/`_max`, `parallel`, `fast_budget`, `alternating_rounds`; `[objective]` with `w_split` and `segment_weights`) with *Load INI*, *Save
 INI* and *Show INI*; command-line options override the INI, as in the terminal. *Show command*
 prints the equivalent command line, so a run set up in the interface can be repeated in a script.
 

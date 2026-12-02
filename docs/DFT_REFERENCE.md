@@ -147,6 +147,7 @@ metric `rms_split_eV` is reported.
 
 `--start-from FITTINGDIR` starts from an earlier fit (also of
 another material) with the bounds centred there. Examples: `validation/refine/*.ini`.
+`--freeze "Ti K"` (`[fit] freeze`, `freeze:` in a family manifest) keeps parameters at their start values and fits the rest: `K`, an element, a shell (`Ti:d`) or one parameter (`S:p:zeta1`); see [FAMILY_FIT.md](FAMILY_FIT.md).
 
 `--basis-add "S:d H:p"` or `auto` adds shells YAeHMOP accepts but the stock table lacks
 (p on H, d on s/p elements, the 3d of Zn); they start from estimates and are fitted.

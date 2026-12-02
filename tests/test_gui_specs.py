@@ -33,11 +33,11 @@ class GuiSpecs(unittest.TestCase):
 
     def test_speed_and_family_options(self):
         acts = {a["dest"]: a for a in self.specs["bands_fit"]["actions"]}
-        for d in ("parallel", "fast_budget", "basis_dz", "semicore", "start_from"):
+        for d in ("parallel", "fast_budget", "basis_dz", "semicore", "start_from", "freeze"):
             self.assertIn(d, acts)
         self.assertIn("alternating", acts["optimizer"]["choices"])
         fam = {a["dest"]: a for a in self.specs["family_fit"]["actions"]}
-        for d in ("evaluate", "parallel", "fast_budget", "basis_dz", "start_from", "workers"):
+        for d in ("evaluate", "parallel", "fast_budget", "basis_dz", "start_from", "workers", "freeze"):
             self.assertIn(d, fam)
         self.assertIn("segment_weights", {o["name"] for o in self.specs["_objective"]})
 
@@ -45,7 +45,8 @@ class GuiSpecs(unittest.TestCase):
         sys.path.insert(0, str(ROOT))
         from band_fit_gui import INI_SCHEMA, DFT_REF_KEYS, SUGGEST
         fit = {k for k, _, _ in INI_SCHEMA["fit"]}
-        self.assertTrue({"basis_dz", "parallel", "fast_budget", "alternating_rounds", "overlap_radius_tol"} <= fit)
+        self.assertTrue({"basis_dz", "parallel", "fast_budget", "alternating_rounds", "overlap_radius_tol", "freeze"} <= fit)
+        self.assertIn("Ti K", SUGGEST["freeze"])
         ref = dict((k, t) for k, t, _ in INI_SCHEMA["reference"])
         self.assertIn("average", ref["spin_channel"])
         self.assertIn("semicore", DFT_REF_KEYS)
@@ -70,12 +71,14 @@ class FamilyManifestEditor(unittest.TestCase):
                        objective_settings="segment_weights: '0:3'", overlap_radius="auto")
         rows[1].update(name="Si_w", role="test", dft_dir=str(d2), dft_code="qe", metallic="false", semicore="0")
         m = family_manifest({"n_pairs": "1", "overlap_radius": "4", "objective_settings": "w_split: 100",
-                             "fast_budget": "500"}, {"points_per_segment": "12"}, rows)
+                             "fast_budget": "500", "freeze": "Ti K", "start_K": "1.78"},
+                            {"points_per_segment": "12"}, rows)
         self.assertEqual(len(m["systems"]), 2)                  # the empty row is dropped
         self.assertEqual(m["systems"][0]["objective_settings"], {"segment_weights": "0:3"})
         self.assertEqual(m["systems"][0]["overlap_radius"], "auto")
         self.assertEqual(m["objective_settings"], {"w_split": 100})
         self.assertEqual(m["defaults"], {"points_per_segment": 12})
+        self.assertEqual((m["freeze"], m["start_K"]), ("Ti K", 1.78))
         self.assertIs(m["systems"][1]["metallic"], False)
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / "fam.yaml"
@@ -87,6 +90,7 @@ class FamilyManifestEditor(unittest.TestCase):
             self.assertEqual(train[0]["overlap_radius"], "auto")
             glob, defs, back = family_rows(yaml.safe_load(f.read_text()), tmp)
         self.assertEqual(glob["overlap_radius"], "4")
+        self.assertEqual(glob["freeze"], "Ti K")
         self.assertEqual(defs["points_per_segment"], "12")
         self.assertEqual(back[0]["dft_dir"], str(d1))
         self.assertEqual(family_manifest(glob, defs, back), m)

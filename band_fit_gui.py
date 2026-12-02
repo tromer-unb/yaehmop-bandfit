@@ -181,6 +181,8 @@ INI_SCHEMA = {
         ("basis_dz", "str", "shells made double-zeta (inner exponent + fitted diffuse tail), e.g. 'S:p Te:p'; "
                             "s/p need the bind of github.com/ac-dias/yaehmop"),
         ("start_from", "dir", "fitting/ folder of an earlier fit to start from"),
+        ("freeze", "str", "parameters kept at their start values (start_from and its K), e.g. 'Ti K' "
+                          "(every Ti parameter and K), 'Ti:d', 'S:p:zeta1'"),
         ("overlap_radius", "str", "lattice images in each periodic direction (1..8), or auto: the smallest radius "
                                   "whose bands agree with overlap_radius_max within overlap_radius_tol"),
         ("overlap_radius_max", "int", "auto radius: reference (largest) radius; default 5"),
@@ -211,6 +213,7 @@ SUGGEST = {
     "parallel": ["auto", "1", "4", "8", "12", "24"], "fast_budget": ["2000", "5000", "10000", "20000"],
     "alternating_rounds": ["3", "2", "4", "5"], "workers": ["1", "2", "4", "8"],
     "basis_dz": ["S:p", "Se:p", "Te:p", "S:p Te:p", "O:p", "Ti:d"],
+    "freeze": ["K", "Ti K", "Ti", "Ti:d", "Ti:d K"],
     "semicore": ["auto", "0", "1", "2", "4", "6"],
     "segment_weights": ["0:3", "0:3 3:3", "0:4 3:4", "1:2"],
     "overlap_min_eig": ["1e-3", "1e-4", "0"],
@@ -265,6 +268,8 @@ FAMILY_GLOBAL = [  # key, kind, help
     ("basis_add", "str", "extra EHT shells, e.g. 'S:d' or auto"),
     ("basis_dz", "str", "double-zeta shells, e.g. 'S:p' (s/p: bind of github.com/ac-dias/yaehmop)"),
     ("start_from", "dir", "fitting/ or fit/ folder (or a parameter table) to start from"),
+    ("start_K", "float", "K of the start when start_from is a bare parameter table (default: from fit.json)"),
+    ("freeze", "str", "parameters kept at their start values, e.g. 'Ti K' (every Ti parameter and K), 'Ti:d'"),
     ("objective_settings", "str", "window/metal weights for every member, e.g.  w_split: 100, n_cond: 4"),
     ("parallel", "str", "candidates evaluated at the same time (auto = CPUs / systems)"),
     ("fast_budget", "int", "optimizer alternating: fast Hii/K evaluations (default 10 x budget)"),
@@ -312,6 +317,8 @@ def family_manifest(glob, defaults, rows):
             m[key] = _parse_settings(v)
         elif key in ("n_pairs", "fast_budget", "alternating_rounds"):
             m[key] = int(v)
+        elif key == "start_K":
+            m[key] = float(v)
         elif key == "overlap_radius":
             m[key] = v if v.lower() == "auto" else int(v)
         else:

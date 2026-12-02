@@ -197,6 +197,8 @@ python USER_WORKFLOW/family_fit.py familia.yaml --prepare-only --outdir outputs/
 python USER_WORKFLOW/family_fit.py familia.yaml --fit --budget 400 --outdir outputs/familia
 ~~~
 
+**Parâmetros fixos (`freeze`):** `freeze: Ti K` no manifesto (ou `--freeze "Ti K"`, `[fit] freeze` no INI) mantém os parâmetros no valor de partida (`start_from` e seu K; com uma tabela avulsa, informe `start_K`) e ajusta só o resto. Aceita `K`, um elemento (`Ti`), uma camada (`Ti:d`) ou um parâmetro (`S:p:zeta1`). Serve para levar um elemento de uma composição para outra: Ti e K do TiS₂ fixos, só o Se ajustado no TiSe₂.
+
 Referências de teste só são abertas para calcular os erros **depois** de congelar os parâmetros. As referências de treino devem possuir 2, 4, 6 ou 8 curvas selecionadas por entrada de acordo com n_pairs.
 
 **PNG:** qualquer raster comum precisa informar eixos em eV, caminho k do CIF e curvas identificáveis. O bands_N_layers.png é gerado automaticamente como 8-bit com um bit para cada banda, preservando cruzamentos **já observados**. Não reconstrói curvas totalmente escondidas. Prefira CSV para curvas coincidentes. Veja [guia do PNG](PNG_STANDARD.md) e [início completo](START_HERE.md).

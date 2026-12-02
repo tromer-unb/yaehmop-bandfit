@@ -282,6 +282,7 @@ def build_training_config(m,train_entries,args,manifest_dir,radius):
         'objective':obj,'objective_settings':dict(m.get('objective_settings') or {}),
         'basis_add':args.basis_add if args.basis_add is not None else (m.get('basis_add') or ''),
         'basis_dz':args.basis_dz if args.basis_dz is not None else (m.get('basis_dz') or ''),
+        'freeze':args.freeze if args.freeze is not None else (m.get('freeze') or ''),
         'systems':train_entries}
     if args.workers or m.get('workers'):cfg['workers']=int(args.workers or m.get('workers'))
     # speed settings (fit_sparse_window): parallel candidates, alternating optimizer, automatic radius
@@ -347,6 +348,9 @@ def main(argv=None):
        help='overrides the manifest; default: metal if a training reference is metallic, window for '
             'DFT references, frontier for images (metallic members always use metal, gapped DFT members window)')
     p.add_argument('--basis-add',default=None,help='extra shells, e.g. "S:d" or auto (overrides the manifest)')
+    p.add_argument('--freeze',default=None,
+                   help='parameters kept at their start values (start_from table/K), e.g. "Ti K" (every Ti '
+                        'parameter and K), "Ti:d", "S:p:zeta1" (overrides the manifest freeze)')
     p.add_argument('--basis-dz',default=None,
        help='shells made double-zeta (inner exponent + fitted diffuse tail), e.g. "S:p"; s/p need a bind '
             'with double-zeta p (github.com/ac-dias/yaehmop) (overrides the manifest basis_dz)')
@@ -503,6 +507,7 @@ def main(argv=None):
         'optimizer':None if args.evaluate else args.optimizer,'budget':None if args.evaluate else args.budget,
         'objective_settings':objset,'basis_added':saved.get('basis_added'),
         'basis_double_zeta':saved.get('basis_double_zeta'),
+        'frozen_parameters':saved.get('frozen'),
         'trainer_model':'physical YAeHMOP multi-system backend (fit_sparse_window.py)'})
     (out/'family_report.json').write_text(json.dumps(report,indent=2,default=str)+'\n')
     print('FAMILY_DONE',json.dumps({k:{kk:(round(v,4) if isinstance(v,float) else v) for kk,v in r.items()}

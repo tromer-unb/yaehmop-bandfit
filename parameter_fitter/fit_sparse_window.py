@@ -228,6 +228,24 @@ def scores(bands,s):
        gap_error_eV=gap-s["gap"],ref_gap_eV=s["gap"],
        model_gap_eV=gap,nocc=n,norb=s["norb"],n_pairs=p),selected
 
+def parse_freeze(spec,specs):
+    """Indices of the parameters to freeze. spec: string or list of tokens "K" (Wolfsberg-Helmholz K),
+    "El" (every parameter of an element), "El:orb" (one shell) or "El:orb:key" (key Hii, zeta1,
+    zeta2 or ratio). Unknown tokens are an error."""
+    if not spec:return set()
+    toks=spec.replace(","," ").split() if isinstance(spec,str) else [str(t) for t in spec]
+    out=set()
+    for t in toks:
+        part=t.split(":")
+        if part==["K"]:hit=[i for i,s in enumerate(specs) if s[2]=="K"]
+        elif len(part)<=3:
+            el=part[0];orb=part[1] if len(part)>1 else None;key=part[2] if len(part)>2 else None
+            hit=[i for i,s in enumerate(specs) if s[0]==el and (orb is None or s[1]==orb) and (key is None or s[2]==key)]
+        else:hit=[]
+        if not hit:raise ValueError(f"freeze: '{t}' matches no fitted parameter")
+        out.update(hit)
+    return out
+
 class Fitter:
     def __init__(self,config,base,out):
         self.conf=config;self.base=base;self.out=out
@@ -283,6 +301,20 @@ class Fitter:
             if spec[2]=="Hii":
                 self.bounds[i]=(self.stock[i]-5.,self.stock[i]+5.)
         self.names=[f"{el}_{orb}_{key}".strip("_") for el,orb,key in self.specs]
+        # Frozen parameters (config "freeze", e.g. "Ti K", "Ti:d", "S:p:zeta1"): kept at their start
+        # values and left out of the optimized vector; fit.json still records the whole vector.
+        self.all_specs=list(self.specs);self.all_stock=np.asarray(self.stock,float).copy()
+        self.all_names=list(self.names)
+        self.frozen=parse_freeze(config.get("freeze"),self.all_specs)
+        free=[i for i in range(len(self.all_specs)) if i not in self.frozen]
+        if not free:raise ValueError("freeze: every parameter is frozen, nothing to fit")
+        self.free_idx=np.asarray(free,int)
+        self.specs=[self.all_specs[i] for i in free];self.stock=self.all_stock[free].copy()
+        self.bounds=[self.bounds[i] for i in free];self.scales=np.asarray(self.scales,float)[free]
+        self.names=[self.all_names[i] for i in free]
+        if self.frozen:
+            print("FROZEN",len(self.frozen),"parameters at their start values:",
+                  " ".join(self.all_names[i] for i in sorted(self.frozen)),flush=True)
         self.pairs=int(config.get("n_pairs",2))
         # Metallic references always use the 'metal' objective; gapped DFT references in the
         # same (family) fit use 'window' when the objective is 'window' or 'metal'.
@@ -307,7 +339,7 @@ class Fitter:
         self.reg_w=float(config.get("reg_weight",.04))
         self.calls=0
         self.radius_report={}
-        self.k_eht0=float(self.stock[[i for i,s in enumerate(self.specs) if s[2]=="K"][0]])
+        self.k_eht0=float(self.all_stock[[i for i,s in enumerate(self.all_specs) if s[2]=="K"][0]])
         autos=[s for s,e in zip(self.train,self.train_entries) if radius_spec(e,config)=="auto"]
         if autos and not config.get("_probe"):  # a probe only counts the parameters
             with ThreadPoolExecutor(self.workers) as pool:list(pool.map(self.auto_radius,autos))
@@ -390,12 +422,17 @@ class Fitter:
         H=self.hamiltonian_k(c["S"],self.orbital_hii(c["s"],params),float(K))
         A=c["Linv"]@H@np.conj(np.swapaxes(c["Linv"],1,2))
         return np.linalg.eigvalsh(A)
+    def full_x(self,x):
+        """Whole parameter vector (frozen entries at their start values) from the optimized one."""
+        v=self.all_stock.copy();v[self.free_idx]=np.asarray(x,float);return v
+    def params_of(self,x):
+        return apply_x(self.stockparams,self.all_specs,self.full_x(x))
     def fast_process_pool(self,xs):
         """Process pool for a batch that lies entirely on the cached S(k), else None."""
         if not self.fast or self.parallel<2 or len(xs)<2:return None
         key=next(iter(self.fast.values()))["key"]
         try:
-            if any(self.slow_key(apply_x(self.stockparams,self.specs,np.asarray(x,float))[0])!=key for x in xs):return None
+            if any(self.slow_key(self.params_of(x)[0])!=key for x in xs):return None
         except Exception:
             return None
         if self.fast_pool is not None and self.fast_pool[0]==key:return self.fast_pool[1]
@@ -415,7 +452,7 @@ class Fitter:
         The first time, the numpy bands are checked against bind (also with Hii and K moved);
         if they disagree (e.g. a bind with THE CONST hardwired) the fast path is switched off."""
         if not self.fast_enabled:return False
-        params,K=apply_x(self.stockparams,self.specs,np.asarray(x,float))
+        params,K=self.params_of(x)
         key=self.slow_key(params)
         if all(self.fast.get(s["name"],{}).get("key")==key for s in self.train):return True
         def one(s):
@@ -442,7 +479,7 @@ class Fitter:
         err=max(e for _,e in out)
         if not self.fast_checked:
             # independent check with other Hii and K (same exponents) against bind
-            p2,K2=apply_x(self.stockparams,self.specs,np.asarray(x,float))
+            p2,K2=self.params_of(x)
             for el in p2:
                 for o in ("s","p","d","f"):
                     if o in p2[el]:p2[el][o]["Hii"]=float(p2[el][o]["Hii"])-.37*(1+("spdf".index(o)))
@@ -571,7 +608,7 @@ class Fitter:
         return res
     def evaluate(self,x,call):
         """Objective of one candidate without the overlap check: (cost, diagnostics, params, K)."""
-        params,K=apply_x(self.stockparams,self.specs,np.asarray(x,float))
+        params,K=self.params_of(x)
         if not physical_ok(params):raise ValueError("Invalid double-zeta parameter")
         values=[];weights=[]
         line=dict(K=float(K))
@@ -635,7 +672,7 @@ class Fitter:
         return window_error(s["target_all"],s["dft_nocc"],E,s["nocc"],s["kx"],
                             [x for x,_ in s["ticks"]],s.get("wset",self.wset))
     def characterize(self,x,withheld):
-        params,K=apply_x(self.stockparams,self.specs,np.asarray(x,float))
+        params,K=self.params_of(x)
         specs=list(self.train)
         if withheld:
             # Heldout CIF and PNG are opened ONLY after the optimizer freezes x.
@@ -780,7 +817,7 @@ def main():
         if args.initialization=="existing":
             if prior["train_systems"]!=names:
                 raise ValueError("Previous individual training systems mismatch")
-            if set(prior["best_x"])!=set(f.names):
+            if set(prior["best_x"])!=set(f.all_names):
                 raise ValueError("Element/spec names mismatch")
         else:
             # True adaptation: previous SHARED model was trained without
@@ -838,8 +875,9 @@ def main():
       optimizer_best_loss=float(result["best_loss"]),
       transfer_baseline_loss=(baseline_loss if args.initialization=="transferred" else None),
       transferred_initial_extra_calls=(1 if args.initialization=="transferred" else 0),
-      best_x={n:float(v) for n,v in zip(f.names,x)},
-      stock_x={n:float(v) for n,v in zip(f.names,f.stock)},
+      best_x={n:float(v) for n,v in zip(f.all_names,f.full_x(x))},
+      stock_x={n:float(v) for n,v in zip(f.all_names,f.all_stock)},
+      frozen=[f.all_names[i] for i in sorted(f.frozen)] or None,
       train_reference_hashes={s["name"]:{"png":s["png_hash"],"cif":s["cif_hash"]}
                         for s in f.train},
       training_only_selection=True,source_base_json=start_meta,
@@ -865,12 +903,12 @@ def main():
                          candidates_rejected=f.overlap_rejected))
     (out/"fit.json").write_text(json.dumps(state,indent=2)+"\n")
     # Export directly loadable atomic parameters for original YAeHMOP.
-    parameters,K=apply_x(f.stockparams,f.specs,x)
+    parameters,K=f.params_of(x)
     write_parameter_file(out/"param_best_native.dat",parameters)
     (out/"param_best.txt").write_text(
         "K_EHT "+format(K,".12g")+"\n"+
         "".join(name+" "+format(float(v),".12g")+"\n"
-                for name,v in zip(f.names,x)))
+                for name,v in zip(f.all_names,f.full_x(x))))
     history=result["history"]
     keys=list(dict.fromkeys(k for r in history for k in r))
     with (out/"history.csv").open("w",newline="") as stream:

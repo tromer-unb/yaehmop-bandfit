@@ -23,9 +23,17 @@ Each member of `systems:` is either
 
 * or a **structure + band image/CSV + INI** (`structure`, `settings`, `reference`, `mode`, `bbox`, `colors`), as before (gapped, 2/4/6/8 frontier bands).
 
-Global keys: `n_pairs`, `objective` (default: `metal` if a training member is metallic, `window` for DFT, `frontier` for images), `objective_settings` (the `[objective]` keys of the window/metal objectives), `basis_add`, `basis_dz` (double-zeta shells such as `S:p`, see [DFT_REFERENCE.md](DFT_REFERENCE.md); p needs the `bind` of github.com/ac-dias/yaehmop), `start_from` (+ `start_K`), `overlap_radius` (1..8 or `auto`, also per member and in `defaults:`; with `overlap_radius_max`, `overlap_radius_tol`), `gap_weight`, `reg_weight`, `overlap_min_eig`, `workers`, `parallel` (candidates at the same time), `fast_budget` and `alternating_rounds` (optimizer `alternating`).
+Global keys: `n_pairs`, `objective` (default: `metal` if a training member is metallic, `window` for DFT, `frontier` for images), `objective_settings` (the `[objective]` keys of the window/metal objectives), `basis_add`, `basis_dz` (double-zeta shells such as `S:p`, see [DFT_REFERENCE.md](DFT_REFERENCE.md); p needs the `bind` of github.com/ac-dias/yaehmop), `start_from` (+ `start_K`, needed when `start_from` is a bare parameter table), `freeze` (parameters kept at their start values, e.g. `Ti K`; below), `overlap_radius` (1..8 or `auto`, also per member and in `defaults:`; with `overlap_radius_max`, `overlap_radius_tol`), `gap_weight`, `reg_weight`, `overlap_min_eig`, `workers`, `parallel` (candidates at the same time), `fast_budget` and `alternating_rounds` (optimizer `alternating`).
 
 `basis_dz` together with `start_from` starts the diffuse tail almost equal to the inner function (ζ2 = ζ1 − 0.15, c2/c1 = 0.05), so the first evaluation reproduces the starting table (TiSe₂ slabs: 0.3837 against 0.383).
+
+**Frozen parameters (`freeze`).** `freeze` keeps parameters at their start values (the `start_from` table and its K) and leaves them out of the optimized vector: `K`, an element (`Ti`: every Ti parameter), a shell (`Ti:d`) or one parameter (`S:p:zeta1`, keys `Hii`, `zeta1`, `zeta2`, `ratio`); `fit.json` still records the whole vector and lists them under `frozen`. Use it to transfer one element between compositions: fit the element in one family, then fit only the new element in the next one. Example (TiS₂ → TiSe₂, HSE06 slabs 1L–5L and bulk): a table with the Ti of the TiS₂ fit and a starting Se, `start_K` = K of the TiS₂ fit, `freeze: Ti K`; only the four Se parameters move. The fit then matched the TiS₂ quality (mean RMSE of the 4 valence + 4 conduction bands nearest E_F 0.15 eV) and beat a fit with every parameter free (which stopped in a worse minimum).
+
+```yaml
+start_from: start_TiS2Ti_Se.dat   # Ti from the TiS2 fit, Se to be fitted
+start_K: 1.7834
+freeze: Ti K
+```
 
 Test of the p double-zeta (2026-11-23): TiTe₂ slabs (1L, 3L–5L, window ±1.5 eV, `w_split`, segment weights), starting from the chosen fit, CMA-ES 3000 + Nelder–Mead polish, `overlap_radius: auto`: without `basis_dz` the objective stays at 0.3717 (no better point in 3000 evaluations: the start is a local minimum); with `basis_dz: Te:p` it stays at its first value, 0.3769 (tail ζ2 = ζ1 − 0.15, c2/c1 = 0.05 unchanged), RMSE in the window 0.072–0.077 eV for both. As in TiSe₂ and the 3L TiS₂ test, the second p exponent of the chalcogen brings no gain for these slabs; `basis_add` (d shell) and the objective weights matter more.
 
@@ -52,7 +60,7 @@ python USER_WORKFLOW/family_fit.py family.yaml --fit --optimizer cmaes --polish 
 python USER_WORKFLOW/family_fit.py family.yaml --evaluate out/TiS2/fit/fit.json --outdir out/TiS2_eval
 ~~~
 
-Options: every optimizer of `bands_fit.py` (`--optimizer`, including `alternating`, `--polish`, `--budget`, `--seed`), `--objective`, `--basis-add`, `--basis-dz`, `--start-from`, `--workers` (members are computed in parallel), `--parallel` (candidates of a population at the same time; default CPUs / members), `--fast-budget`, `--no-export`, `--evaluate FIT_JSON` (no fit: score every member with an earlier table). The graphical interface has a manifest editor for all of this (Family fit tab, [GUI.md](GUI.md)).
+Options: every optimizer of `bands_fit.py` (`--optimizer`, including `alternating`, `--polish`, `--budget`, `--seed`), `--objective`, `--basis-add`, `--basis-dz`, `--start-from`, `--freeze`, `--workers` (members are computed in parallel), `--parallel` (candidates of a population at the same time; default CPUs / members), `--fast-budget`, `--no-export`, `--evaluate FIT_JSON` (no fit: score every member with an earlier table). The graphical interface has a manifest editor for all of this (Family fit tab, [GUI.md](GUI.md)).
 
 Outputs: `fit/` (fit.json, param_best_native.dat, history), `parameters/parameters_huckel.dat` + `.txt` (the shared table and K), `systems/<name>/` with the comparison figures of every member (DFT blue, EHT red dashed) and, for DFT members, the standard `fitting/` export (H(R), S(R) in WanTiBEXOS format, POSCAR), `heldout/<name>/` for test members, `family_overview.png` (all members in one figure) and `family_report.json` (per-member errors, roles, hashes).
 
