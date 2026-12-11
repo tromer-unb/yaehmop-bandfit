@@ -30,6 +30,8 @@ python USER_WORKFLOW/bands_fit.py settings.ini --dft-dir path/to/bands --dft-cod
 | FHI-aims | `band1001.out`, … + `control.in` (`output band`) | `geometry.in` | occupations in the band files | `output band` |
 | Wannier90 | `seedname_band.dat` + `seedname_band.kpt` (interpolated TB bands, `bands_plot = true`) | `seedname.nnkp` (`real_lattice`) or `.win` (`unit_cell_cart`) + atoms of the `.win` | bands below the Fermi level: `fermi_energy` in the `.win`, else the OUTCAR / pw.x output in the folder | `seedname_band.labelinfo.dat` |
 
+For Wannier90 the Fermi level comes from `fermi_energy` in the `.win`, else from the OUTCAR, else from the `efermi` of a `vasprun.xml` in the same folder (an OUTCAR overwritten by a Wannier-only rerun has no `E-fermi`).
+
 Spin-polarized runs whose channels differ only through a spurious small magnetization can be fitted
 to the mean of both channels with `--spin-channel average` (`[reference] spin_channel = average`).
 Semicore states of the DFT potential that the EHT basis lacks (Ti 3s3p of `Ti_sv`, Ga 3d, ...) are dropped

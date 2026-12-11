@@ -10,7 +10,8 @@ Each member of `systems:` is either
 
   | key | meaning |
   |---|---|
-  | `metallic` | `auto` (default: metal when the reader finds no gap), `true`, `false` |
+  | `metallic` | `auto` (default: metal when the reader finds no gap), `true`, `false`, or `semimetal`: a compensated semimetal (valence/conduction overlap) fitted with the gapped window objective, the overlap entering the gap terms as a negative gap; needs `valence_bands` (e.g. HSE06 TiSe₂ from Wannier90) |
+  | `eht_skip` | metal objective only: number of lowest EHT bands left out of the band pairing, for references that lack them (a Wannier90 subspace without the chalcogen s bands: `2N` for N layers of a dichalcogenide) |
   | `spin_channel` | `up`, `down`, or `average` (mean of both channels, for a spurious small magnetization) |
   | `semicore` | `auto` (default): drop (NELECT_DFT − n_EHT)/2 lowest bands, e.g. Ti 3s3p of a `Ti_sv` PAW potential; an integer; or `0` |
   | `fermi`, `valence_bands`, `dft_file` | as in `bands_fit.py` |

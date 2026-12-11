@@ -779,6 +779,12 @@ def _fermi_nearby(folder):
         m = re.findall(r"E-fermi\s*:\s*([-\d.]+)", p.read_text(errors="replace"))
         if m:
             return float(m[-1]), str(p)
+    # OUTCAR overwritten by a Wannier90-only rerun: the SCF vasprun.xml still has it
+    p = folder / "vasprun.xml"
+    if p.is_file():
+        m = re.findall(r'<i name="efermi">\s*([-\d.Ee+]+)', p.read_text(errors="replace"))
+        if m:
+            return float(m[-1]), str(p)
     for q in sorted(folder.iterdir()):
         if q.is_file() and q.stat().st_size < 50e6 and q.suffix.lower() in (".out", ".pwo", ".log"):
             txt = q.read_text(errors="replace")
@@ -896,8 +902,11 @@ READERS = {"vasp": read_vasp, "qe": read_qe, "siesta": read_siesta, "aims": read
 
 
 def read_dft_bands(folder, code, dft_file=None, valence_bands=None, soc=False, spin_channel=None,
-                   metallic=False, fermi=None):
+                   metallic=False, fermi=None, semimetal=False):
     """Read a DFT band-structure folder; checks for a positive gap.
+
+    semimetal=True (with valence_bands): accept a negative gap (valence/conduction overlap of a
+    compensated semimetal such as HSE06 TiSe2), so the gap-based objectives fit the overlap.
 
     metallic=True accepts a metal (no gap check): the bands are fitted relative to the
     Fermi level (objective 'metal'); `fermi` (eV) replaces the Fermi level of the
@@ -920,7 +929,7 @@ def read_dft_bands(folder, code, dft_file=None, valence_bands=None, soc=False, s
     _SPIN_CHANNEL = ch
     _SPIN_AVERAGE = average
     try:
-        if metallic:
+        if metallic or semimetal:
             ref = _read_metal(folder, code, dft_file, soc)
         else:
             ref = READERS[normalize_code(code)](folder, dft_file, soc=soc)
@@ -965,7 +974,11 @@ def read_dft_bands(folder, code, dft_file=None, valence_bands=None, soc=False, s
     if not np.isfinite(ref.energies).all():
         raise ValueError("Non-finite eigenvalues")
     g = gap_after(ref.energies, ref.nocc)
-    if g <= 0.02:
+    if semimetal:
+        if valence_bands is None:
+            raise ValueError("a semimetal reference needs valence_bands (the occupied-band count)")
+        ref.notes.append(f"semimetal: gap after band {ref.nocc} = {g:.3f} eV (negative = overlap), fitted as a gap")
+    elif g <= 0.02:
         raise ValueError(f"No positive gap above band {ref.nocc} ({ref.nocc_source}): gap {g:.3f} eV. "
                          "The fitter needs a gapped spinless reference; set valence_bands if the "
                          "occupied-band count is wrong")

@@ -151,7 +151,7 @@ def parse_dft_sample(e,root,defaults,shared,cif,ref_path,sfmt,atoms):
                          f"{p}+{p} requested")
     target=T[:,dn-p:dn+p].copy()
     tv=float(target[:,p-1].max());tc=float(target[:,p].min())
-    if tc-tv<.02:raise ValueError(e["name"]+": no positive DFT gap on the path")
+    if tc-tv<.02 and not e.get("semimetal"):raise ValueError(e["name"]+": no positive DFT gap on the path")
     mid=.5*(tv+tc)
     return dict(name=e["name"],cif=cif,png=ref_path,symbols=syms,
       elements=list(dict.fromkeys(syms)),norb=norb,nelec=nelec,nocc=nocc,
@@ -164,7 +164,8 @@ def parse_dft_sample(e,root,defaults,shared,cif,ref_path,sfmt,atoms):
 
 def parse_metal_sample(e,defaults,shared,cif,ref_path,sfmt,atoms,syms,norb,nelec):
     """Metallic DFT reference: all bands relative to the DFT Fermi level, paired from the
-    bottom with the EHT bands (objective 'metal')."""
+    bottom with the EHT bands (objective 'metal'). eht_skip: lowest EHT bands left out of the
+    pairing, for references that lack them (Wannier90 subspace without the chalcogen s bands)."""
     dim=int(e.get("point_dim",3))
     radius=_radius(e,shared)
     n=int(e.get("points_per_line",shared.get("points_per_line",20)))
@@ -172,8 +173,10 @@ def parse_metal_sample(e,defaults,shared,cif,ref_path,sfmt,atoms,syms,norb,nelec
     if ref.fermi is None:raise ValueError(e["name"]+": metallic reference without Fermi level")
     er=eht_reference(ref,n,dim)
     T=er.energies-ref.fermi
-    nb=min(T.shape[1],norb)
-    return dict(name=e["name"],cif=cif,png=ref_path,symbols=syms,
+    skip=int(e.get("eht_skip",0) or 0)
+    if not 0<=skip<norb:raise ValueError(e["name"]+f": eht_skip {skip} out of range (EHT has {norb} bands)")
+    nb=min(T.shape[1],norb-skip)
+    return dict(name=e["name"],cif=cif,png=ref_path,symbols=syms,eht_skip=skip,
       elements=list(dict.fromkeys(syms)),norb=norb,nelec=nelec,nocc=max(1,nelec//2),metal=True,
       path=BandPath(tuple(er.labels),er.nodes,n),kx=er.x,kmask=er.mask,
       target=T[:,:nb],target_all=T,dft_nocc=ref.nocc,dft_fermi=float(ref.fermi),ticks=er.ticks,
@@ -186,8 +189,9 @@ def metal_scores(bands,s,wset):
     """Metrics of the 'metal' objective and the shifted EHT bands (relative to E_F)."""
     E=bands[s["kmask"]]
     if E.shape!=(len(s["kx"]),s["norb"]):raise ValueError("physical EHT spectrum shape mismatch")
-    m=metal_error(s["target_all"],E,s["kx"],[x for x,_ in s["ticks"]],wset)
-    nb=s["target"].shape[1];sel=E[:,:nb]+m["shift_eV"]
+    Es=E[:,s.get("eht_skip",0):]
+    m=metal_error(s["target_all"],Es,s["kx"],[x for x,_ in s["ticks"]],wset)
+    nb=s["target"].shape[1];sel=Es[:,:nb]+m["shift_eV"]
     d=sel-s["target"];inside=(s["target"]>=wset.window_min)&(s["target"]<=wset.window_max)
     m.update(selected_rmse_eV=float(np.sqrt(np.mean(d[inside]**2))),gap_error_eV=0.0,
              two_rmse_eV=m["rms_within_1eV_of_EF_eV"],four_rmse_eV=m["rms_within_2eV_of_EF_eV"],

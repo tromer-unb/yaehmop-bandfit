@@ -764,11 +764,15 @@ def load_dft_reference(dft_dir,code,refdir,*,name,dft_file=None,valence_bands=No
     an integer, or 0/"none". Returns a dict with ref, er, info, entry, cif, sfmt, dim."""
     code=normalize_code(code)
     dft_dir=Path(dft_dir);refdir=Path(refdir);refdir.mkdir(parents=True,exist_ok=True)
-    if isinstance(metallic,str):
+    semi=isinstance(metallic,str) and metallic.strip().lower()=="semimetal"
+    if semi:metallic=False   # gapped objectives, negative gap (band overlap) allowed
+    elif isinstance(metallic,str):
         m=metallic.strip().lower()
         metallic="auto" if m=="auto" else m in ("1","true","yes","metal","on")
     kw=dict(spin_channel=spin_channel,fermi=fermi)
-    if metallic=="auto":
+    if semi:
+        ref=read_dft_bands(dft_dir,code,dft_file,valence_bands,metallic=False,semimetal=True,**kw)
+    elif metallic=="auto":
         try:
             ref=read_dft_bands(dft_dir,code,dft_file,valence_bands,metallic=False,**kw);metallic=False
         except ValueError as exc:
@@ -823,6 +827,7 @@ def load_dft_reference(dft_dir,code,refdir,*,name,dft_file=None,valence_bands=No
            "reference":str(npz),"reference_format":"dft","point_dim":dim,"n_pairs":pairs,
            "points_per_line":step}
     if metallic:entry["metallic"]=True
+    if semi:entry["semimetal"]=True
     return dict(ref=ref,er=er,info=info,entry=entry,cif=cif,sfmt=sfmt,dim=dim,npz=npz,metallic=bool(metallic))
 
 def dft_main(args,parser,config,inputs,dft_dir):

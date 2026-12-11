@@ -46,3 +46,20 @@ class SplitAndSegments(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EhtSkip(unittest.TestCase):
+    def test_skip_pairs_above_extra_low_bands(self):
+        # Wannier90 reference without the chalcogen s bands: EHT has 2 extra bands at the bottom
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "parameter_fitter"))
+        from fit_sparse_window import metal_scores
+        x = np.linspace(0, 1, 21)
+        ref = np.column_stack([-3 + np.cos(np.pi * x), -0.5 + x, 1 + x])
+        eht = np.column_stack([np.full_like(x, -15), np.full_like(x, -14), ref]) - 7.0
+        s = dict(kmask=np.ones(len(x), bool), kx=x, norb=5, target_all=ref, ticks=[(0, "G"), (1, "M")],
+                 target=ref[:, :3], nocc=4, eht_skip=2)
+        m, sel, _ = metal_scores(eht, s, WindowSettings(window_min=-5, window_max=3))
+        self.assertLess(m["selected_rmse_eV"], 1e-9)
+        s["eht_skip"] = 0; s["target"] = ref[:, :3]
+        m0, _, _ = metal_scores(eht, s, WindowSettings(window_min=-5, window_max=3))
+        self.assertGreater(m0["selected_rmse_eV"], 1.0)

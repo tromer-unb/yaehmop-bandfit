@@ -46,7 +46,7 @@ from band_objective import WindowSettings,OBJECTIVES
 
 # keys of a DFT system (in the manifest row, in `defaults:` or in the INI [reference]/[band_path])
 DFT_KEYS=('dft_dir','dft_code','dft_file','valence_bands','spin_channel','fermi','metallic','semicore',
-          'dimension','points_per_segment','emin','emax')
+          'dimension','points_per_segment','emin','emax','eht_skip')
 OPTIMIZERS=('nelder-mead','simulated-annealing','sa-nelder-mead','hooke-jeeves')+tuple(GLOBAL_METHODS)
 
 def _structure_candidates(folder,code):
@@ -185,6 +185,7 @@ def preparation(row,out,pairs):
         row['loaded']=L
         e=dict(L['entry'],weight=row['weight'])
         if row.get('objective_settings'):e['objective_settings']=dict(row['objective_settings'])
+        if _int(row.get('eht_skip')):e['eht_skip']=_int(row.get('eht_skip'))
         return e
     ref=row['cfg']['reference']
     prepared,qa=prepare(row['image'],out/'prepared'/row['name'],pairs,
