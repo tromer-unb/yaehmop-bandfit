@@ -75,6 +75,9 @@ def main():
     ap.add_argument("--overlap-radius", type=int)
     ap.add_argument("--points-per-segment", type=int, default=15)
     ap.add_argument("--lambda-max", type=float, default=1.5, help="upper bound of every lambda (eV)")
+    ap.add_argument("--lambdas", type=Path,
+                    help="soc_parameters.txt of an earlier fit: use its lambdas, no optimization (rewrites the "
+                         "outputs, e.g. in another frame)")
     ap.add_argument("--maxiter", type=int, default=60, help="differential-evolution generations")
     ap.add_argument("--seed", type=int, default=20261118)
     ap.add_argument("--w-split", type=float, default=100.0,
@@ -207,10 +210,15 @@ def main():
 
     m0 = metrics(np.zeros(len(shells)))
     bounds = [(0.0, a.lambda_max)] * len(shells)
-    de = differential_evolution(cost, bounds, seed=a.seed, maxiter=a.maxiter, popsize=10, polish=False, tol=1e-7)
-    loc = minimize(cost, de.x, method="Nelder-Mead", bounds=bounds,
-                   options={"xatol": 1e-5, "fatol": 1e-7, "maxfev": 600})
-    lam = loc.x if loc.fun < de.fun else de.x
+    if a.lambdas:
+        saved = {(l.split()[0], l.split()[1]): float(l.split()[2])
+                 for l in a.lambdas.read_text().splitlines() if l.strip() and not l.startswith("#")}
+        lam = np.array([saved[s] for s in shells])
+    else:
+        de = differential_evolution(cost, bounds, seed=a.seed, maxiter=a.maxiter, popsize=10, polish=False, tol=1e-7)
+        loc = minimize(cost, de.x, method="Nelder-Mead", bounds=bounds,
+                       options={"xatol": 1e-5, "fatol": 1e-7, "maxfev": 600})
+        lam = loc.x if loc.fun < de.fun else de.x
     lambdas = dict(zip(shells, [float(v) for v in lam]))
     Hsoc = soc_matrix(labels, lambdas)
     E = soc_bands(Hk, Sk, Hsoc)
@@ -283,7 +291,8 @@ def main():
         for b, lab in enumerate(labels):
             atom, orb = lab.split(":"); l, m = ORBITAL_LM[orb]
             f.write(f"{b + 1:6d}  {atom:8s} {orb:12s} {l} {m:2d}\n")
-    shutil.copy(table, fdir / "parameters_huckel.dat")
+    if Path(table).resolve() != (fdir / "parameters_huckel.dat").resolve():
+        shutil.copy(table, fdir / "parameters_huckel.dat")
     with open(fdir / "soc_parameters.txt", "w") as f:
         f.write("# on-site spin-orbit constants lambda (eV): H_SOC = lambda L.S\n# element shell lambda_eV\n")
         for (el, sh), v in lambdas.items():

@@ -189,7 +189,7 @@ Options: manifest YAML; exactly one of `--validate-only`, `--prepare-only`, `--f
 
 `--dft-dir DIR --dft-code CODE` (DFT run **with** SOC), `--from-fitting FITTINGDIR` (or `--parameters TABLE --k K`),
 `--outdir`, `--fitting-dir`, `--soc-shells "Mo:d S:p"`, `--w-split 100`, `--split-pairs 3`, `--lambda-max 1.5`,
-`--points-per-segment 15`, `--emin/--emax`, `--dimension`, `--overlap-radius`, `--engine numpy|bind`. Writes `soc_parameters.txt`,
+`--points-per-segment 15`, `--emin/--emax`, `--dimension`, `--overlap-radius`, `--engine numpy|bind`, `--lambdas soc_parameters.txt` (reuse the λ of an earlier fit, no optimization: rewrites the outputs, e.g. in another frame). Writes `soc_parameters.txt`,
 `huckel-SOC.dat`, `basis_set-SOC` (spin up first, then spin down), figures and `fit_summary.json`.
 `--engine numpy` (default) fits the λ on cached spinless H(k), S(k); with the `bind` of
 github.com/ac-dias/yaehmop (`--soc`) the final λ are then run natively (`native_soc` in

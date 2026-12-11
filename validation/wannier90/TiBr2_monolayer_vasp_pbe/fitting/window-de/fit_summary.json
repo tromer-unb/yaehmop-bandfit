@@ -178,8 +178,8 @@
     "n_cells": 101,
     "overlap_radius": 5,
     "mesh_points": 121,
-    "max_error_rebuilt_Hk_eV": 7.324227335736566e-08,
-    "max_error_rebuilt_Sk": 3.123099487356562e-09,
+    "max_error_rebuilt_Hk_eV": 7.324227313532106e-08,
+    "max_error_rebuilt_Sk": 3.12309950123435e-09,
     "eht_vbm_eV": -8.030188073967697,
     "eht_cbm_eV": -7.554332596392195,
     "eht_midgap_eV": -7.792260335179946,
@@ -189,8 +189,14 @@
       "huckel-NP.dat",
       "basis_set-NP",
       "orbitals.dat",
-      "hamiltonian_overlap_k.dat"
-    ]
+      "hamiltonian_overlap_k.dat",
+      "huckel-NP_r.dat"
+    ],
+    "position_matrix": {
+      "file": "huckel-NP_r.dat",
+      "max_S_quadrature_minus_S_eht": 9.870535877652376e-09,
+      "note": "<m,0|r|n,R> (Angstrom, absolute) of the Slater basis, seedname_r.dat layout (WanTiBEXOS BSE_CENTER_FILE); S of the same quadrature vs YAeHMOP's S(R)"
+    }
   },
   "protocol": "window-de"
 }

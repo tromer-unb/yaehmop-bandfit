@@ -18,7 +18,10 @@ Examples marked with a `SOC_ONLY` file are spin-orbit references, used by `soc_f
 Only the **two best protocols** of each example (plus the spin-orbit fits) are in the
 repository; a `fitting/.gitignore` per example keeps the other protocol folders local.
 Matrix files above 10 MB are stored compressed (`huckel-NP.dat.gz`, `gunzip` before use
-in WanTiBEXOS). Targeted refinements: `refine/`, `refine2/`, `refine3/`, `refine_w90/`
+in WanTiBEXOS). Every matrix folder also has `huckel-NP_r.dat` (`huckel-SOC_r.dat`, `huckel-SP_r.dat`), the
+position matrix of the Slater basis (WanTiBEXOS `BSE_CENTER_FILE`), and lattice, R and basis positions in the Cartesian
+frame of the YAeHMOP run (the orientation of its p, d orbitals). Folders made before that fix were rewritten with
+`python scripts/reexport_frame.py validation` (spin: `spin_combine.py`; SOC: `soc_fit.py --lambdas`). Targeted refinements: `refine/`, `refine2/`, `refine3/`, `refine_w90/`
 (settings `*.ini`, each starting from an earlier fit with `start_from`), and:
 
 - `refine_v1c3/` — Al₂O₂ bilayer fitted on **VB1 + CB1–3 only** (window from 2.6 eV below the

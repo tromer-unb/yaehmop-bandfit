@@ -8,5 +8,80 @@
   "K_EHT_up": 1.752806708980162,
   "K_EHT_down": 1.7490786283756976,
   "energy_zero": "DFT Fermi level; each channel shifted by (DFT midgap of the channel - E_F); 0 for a metal (already at E_F)",
-  "spinor_basis": "2n functions: orbitals 1..n spin up, n+1..2n spin down; up-down blocks zero"
+  "spinor_basis": "2n functions: orbitals 1..n spin up, n+1..2n spin down; up-down blocks zero",
+  "position_matrix": "huckel-SP_r.dat",
+  "native_spin": {
+    "k_mesh": "Gamma-centred 9^3",
+    "huckel_SP_electrons_below_EF": {
+      "up": 5.193415637860082,
+      "down": 2.93278463648834,
+      "moment": 2.260631001371742
+    },
+    "fitted_tables": {
+      "command": "bind --parm-up up.dat --parm-down down.dat --const-up 1.75280670898 --const-down 1.74907862838 --common-fermi spin.bind",
+      "common_fermi_eV": -14.450399,
+      "electrons_up": 4.97668,
+      "electrons_down": 3.02332,
+      "magnetic_moment_per_cell": 1.953361,
+      "bands_vs_huckel_SP": {
+        "up": {
+          "energy_offset_eV": -14.259481087001152,
+          "max_deviation_within_3eV_eV": 0.00012276268206257157,
+          "max_deviation_up_to_15eV_eV": 0.0005751073187170164
+        },
+        "down": {
+          "energy_offset_eV": -14.89545784373867,
+          "max_deviation_within_3eV_eV": 6.863823249680934e-05,
+          "max_deviation_up_to_15eV_eV": 0.00041307236884513543
+        }
+      },
+      "common_fermi_in_huckel_SP_frame_eV": {
+        "up": -0.19091791299884875,
+        "down": 0.44505884373866955
+      }
+    },
+    "aligned_tables": {
+      "command": "bind --parm-up up.dat --parm-down down.dat --const-up 1.75280670898 --const-down 1.74907862838 --common-fermi spin.bind",
+      "common_fermi_eV": -14.660432,
+      "electrons_up": 5.069959,
+      "electrons_down": 2.930041,
+      "magnetic_moment_per_cell": 2.139918,
+      "bands_vs_huckel_SP": {
+        "up": {
+          "energy_offset_eV": -14.572013862876236,
+          "max_deviation_within_3eV_eV": 0.12910090488991344,
+          "max_deviation_up_to_15eV_eV": 0.20327960300993198
+        },
+        "down": {
+          "energy_offset_eV": -14.572012904742962,
+          "max_deviation_within_3eV_eV": 0.12224471036542539,
+          "max_deviation_up_to_15eV_eV": 0.1975331957114701
+        }
+      },
+      "common_fermi_in_huckel_SP_frame_eV": {
+        "up": -0.08841813712376378,
+        "down": -0.08841909525703784
+      }
+    },
+    "alignment": {
+      "delta_Hii_up_eV": -0.315553489326226,
+      "delta_Hii_down_eV": 0.315553489326226,
+      "remaining_offset_difference_eV": 9.581349225129543e-07,
+      "search": [
+        [
+          0.0,
+          -0.6359767567375183
+        ],
+        [
+          0.6359767567375183,
+          0.004907354501426653
+        ],
+        [
+          0.631106978652452,
+          9.581349225129543e-07
+        ]
+      ]
+    },
+    "note": "energy_offset_eV: native EHT energy minus huckel-SP.dat energy (per channel, states within 3 eV of E_F); fitted_tables: the two tables as fitted, whose absolute energies differ by an arbitrary constant (common Fermi level not physical); aligned_tables: Hii of each channel shifted (delta_Hii_up_eV, delta_Hii_down_eV) so both channels put the DFT Fermi level at the same EHT energy (yaehmop_spin/up.dat, down.dat); max_deviation_*: change of band shape against huckel-SP.dat"
+  }
 }

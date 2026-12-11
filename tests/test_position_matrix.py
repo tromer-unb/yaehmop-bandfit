@@ -82,8 +82,9 @@ class AgainstBind(unittest.TestCase):
         ay = yaehmop_frame(at)
         X, Sq = position_matrix(ay.positions, ay.get_chemical_symbols(), tab, ay.cell, Rs, Sref, nproc=2)
         self.assertLess(max(np.abs(Sq[i] - Sref[i]).max() for i in range(len(Rs))), 1e-6)
-        _, Sp = position_matrix(at.positions, at.get_chemical_symbols(), tab, at.cell, Rs, Sref, nproc=2)
-        self.assertGreater(max(np.abs(Sp[i] - Sref[i]).max() for i in range(len(Rs))), 0.1)   # POSCAR frame: wrong
+        wrong = ay.copy(); wrong.rotate(40, "y", rotate_cell=True)     # any other Cartesian frame
+        _, Sp = position_matrix(wrong.positions, wrong.get_chemical_symbols(), tab, wrong.cell, Rs, Sref, nproc=2)
+        self.assertGreater(max(np.abs(Sp[i] - Sref[i]).max() for i in range(len(Rs))), 0.1)   # another frame: wrong
         i0 = Rs.index((0, 0, 0))
         self.assertTrue(np.allclose([X[i0][k, k] for k in range(18)], np.repeat(ay.positions, 9, axis=0), atol=1e-6))
         cell = np.asarray(ay.cell)
