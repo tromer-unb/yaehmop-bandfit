@@ -5,7 +5,7 @@
 **Fit and visualize electronic bands with physical extended Hückel theory — 2, 4, 6 or 8 bands.**
 
 [![Lightweight I/O tests](https://github.com/tromer-unb/yaehmop-bandfit/actions/workflows/tests.yml/badge.svg)](https://github.com/tromer-unb/yaehmop-bandfit/actions/workflows/tests.yml)
-[**What's new**](#whats-new-november-2026) · [**Graphical interface**](#graphical-interface-band_fit_guipy) · [**Fit YOUR CIF + PNG**](docs/FIT_YOUR_MATERIAL.md) · [**Quick guide**](docs/QUICK_GUIDE.md) · [Quick examples](#quick-start) · [SnS₂ / paper Fig. 4](#featured-example-sns₂--paper-figure-4) · [Shared transfer](docs/SHARED_FITTING.md) · [All six compounds](docs/CHALCOGENIDES.md) · [Carbon results](docs/BEST_RESULTS.md) · [All CLI flags](docs/CLI_REFERENCE.md)
+[**Website / manual**](https://tromer-unb.github.io/yaehmop-bandfit/) · [**What's new**](#whats-new-november-2026) · [**Graphical interface**](#graphical-interface-band_fit_guipy) · [**Fit YOUR CIF + PNG**](docs/FIT_YOUR_MATERIAL.md) · [**Quick guide**](docs/QUICK_GUIDE.md) · [Quick examples](#quick-start) · [SnS₂ / paper Fig. 4](#featured-example-sns₂--paper-figure-4) · [Shared transfer](docs/SHARED_FITTING.md) · [All six compounds](docs/CHALCOGENIDES.md) · [Carbon results](docs/BEST_RESULTS.md) · [All CLI flags](docs/CLI_REFERENCE.md)
 
 The **original study** evaluates **six Ge/Sn chalcogenides** — **GeS, GeSe, GeTe, SnS₂, SnSe and SnTe** — with exactly matched **1V+1C, 2V+2C, 3V+3C and 4V+4C** reference/model windows. It also measures chemical leave-one-system-out transferability. **Graphene, phagraphene, diamond and graphite are later carbon extensions**, not the entire scope of this work.
 
@@ -58,7 +58,7 @@ The last three physical operations require a YAeHMOP `bind` executable, preferab
 | **Native SOC/spin of the fork** | with the [ac-dias/yaehmop](https://github.com/ac-dias/yaehmop) `bind`, `soc_fit.py` checks its λ's with `bind --soc` `spin_combine.py` runs both channels with `--parm-up/--parm-down --common-fermi` (common E_F, moment), and `spin_joint_fit.py` fits both channels together with that native run (one energy zero; bcc Fe moment = PBE) | [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md) |
 | **Installation** | `./install.sh` creates the conda environment `yaehmop-bandfit` (with PySide6 for the GUI); `--build-yaehmop` compiles the fork | [docs/INSTALLATION.md](docs/INSTALLATION.md) |
 
-The full user manual (PDF, 32 pages) is [manual/manual.pdf](manual/manual.pdf). Earlier states of the code are tagged (`v2026.11.22`, `main-before-adias-dev`).
+The full user manual is online at **<https://tromer-unb.github.io/yaehmop-bandfit/>** (HTML; rebuilt with `scripts/build_site.sh`) and as a PDF (32 pages): [manual/manual.pdf](manual/manual.pdf). Earlier states of the code are tagged (`v2026.11.22`, `main-before-adias-dev`).
 
 ## YAeHMOP solver: the ac-dias/yaehmop fork
 
