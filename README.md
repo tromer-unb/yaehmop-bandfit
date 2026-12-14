@@ -123,7 +123,8 @@ transfer*, *Compare strategies* (validation protocols) and *Image tools*.
 
 **When a fit ends** a window opens with the comparison against the original data (EHT bands on the
 picture, or all DFT and EHT bands) and the main errors; *Open results…* shows any existing `fitting/`
-folder. Several fits can run at the same time; each is a separate process. More in [docs/GUI.md](docs/GUI.md)
+folder. Several fits can run at the same time; each is a separate process. The interface speaks English, Português,
+Español, Deutsch, Français and Русский (menu *Language*, or `BANDFIT_LANG=pt`). More in [docs/GUI.md](docs/GUI.md)
 and in section 3 of the [manual](manual/manual.pdf).
 
 ## Quick start

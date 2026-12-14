@@ -34,6 +34,10 @@ uma lista ▾ de valores típicos; *Show command* mostra a linha de comando equi
 Ao terminar um ajuste abre uma janela com a comparação contra os dados originais. Detalhes em
 [GUI.md](GUI.md).
 
+**Idioma:** a interface existe em inglês, português, espanhol, alemão, francês e russo. Use o menu *Language*
+(a escolha fica salva) ou `BANDFIT_LANG=pt python band_fit_gui.py`; na primeira abertura vale o idioma do sistema.
+A ajuda das opções de linha de comando e os logs continuam em inglês.
+
 **Ajustes mais rápidos (novembro de 2026):** `overlap_radius = auto` (em `[fit]` ou
 `--overlap-radius auto`) escolhe por sistema o menor raio das somas de rede convergido; os otimizadores
 de população (CMA-ES, DE, GA, Bayes) avaliam cada geração em paralelo (`--parallel`, padrão: núcleos /

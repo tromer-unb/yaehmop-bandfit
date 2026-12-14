@@ -243,6 +243,11 @@ It needs PySide6 (\cmd{PySide6-Essentials}, installed by \cmd{environment.yml} a
 \cmd{pip install PySide6-Essentials}). The window has a list of tasks on the left, the form of the chosen task in the
 middle and the \emph{Runs} panel on the right; the BandFit logo is at the top of the task list.
 
+\paragraph{Language.} The interface is in English, Portugu\^es, Espa\~nol, Deutsch, Fran\c{c}ais and Russian: menu
+\emph{Language} (applied at once and remembered), or \cmd{BANDFIT\_LANG=pt python band\_fit\_gui.py}; the first start follows
+the system language. The texts are in \cmd{assets/i18n/<code>.json} (English text $\to$ translation; a missing entry stays in
+English). The help of the command-line options and the run logs stay in English.
+
 \paragraph{Tasks.}
 \begin{itemize}
   \item \textbf{Fit to image}: crystal structure (CIF, POSCAR, QE, SIESTA, FHI-aims) and a picture (PNG, JPEG, TIFF,
@@ -1408,7 +1413,7 @@ defaults:                       # applied to every DFT member (a member may over
   dft_code: vasp
   spin_channel: average         # up | down | average
   semicore: auto
-  metallic: auto                # auto | true | false
+  metallic: auto                # auto | true | false | semimetal
 systems:
   - {name: 1L_TiS2, dft_dir: ../1L_PBE_1T_TiS2_Bands}
   - {name: 3L_TiS2, dft_dir: ../3L_PBE_1T_TiS2_Bands, weight: 2}
@@ -1428,7 +1433,11 @@ python USER_WORKFLOW/family_fit.py family.yaml --evaluate out/family/fit/fit.jso
 DFT members take, per member, under \cmd{defaults:} or in the \cmd{[reference]} section of a member's
 \cmd{settings:} INI: \cmd{dft\_dir}, \cmd{dft\_code}, \cmd{dft\_file}, \cmd{valence\_bands},
 \cmd{spin\_channel}, \cmd{fermi}, \cmd{metallic}, \cmd{semicore}, \cmd{dimension}, \cmd{points\_per\_segment},
-\cmd{emin}, \cmd{emax}, an optional \cmd{structure} and \cmd{weight}. Global keys: \cmd{n\_pairs},
+\cmd{emin}, \cmd{emax}, \cmd{eht\_skip}, an optional \cmd{structure} and \cmd{weight}. \cmd{metallic: semimetal} fits a
+compensated semimetal (valence/conduction overlap, e.g.\ HSE06 TiSe$_2$ from Wannier90) with the gapped window objective,
+the overlap entering the gap terms as a negative gap; it needs \cmd{valence\_bands}. \cmd{eht\_skip} (metal objective only)
+leaves the lowest EHT bands out of the band pairing, for references that lack them (a Wannier90 subspace without the
+chalcogen $s$ bands: $2N$ for $N$ layers of a dichalcogenide). Global keys: \cmd{n\_pairs},
 \cmd{objective}, \cmd{objective\_settings}, \cmd{basis\_add}, \cmd{basis\_dz}, \cmd{start\_from}
 (+\cmd{start\_K}), \cmd{overlap\_radius} (or \cmd{auto}), \cmd{gap\_weight}, \cmd{reg\_weight}, \cmd{overlap\_min\_eig},
 \cmd{workers}, \cmd{parallel}, \cmd{fast\_budget}, \cmd{alternating\_rounds}. Per member also \cmd{overlap\_radius} (bulk phases
