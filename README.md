@@ -5,7 +5,7 @@
 **Fit and visualize electronic bands with physical extended Hückel theory — 2, 4, 6 or 8 bands.**
 
 [![Lightweight I/O tests](https://github.com/tromer-unb/yaehmop-bandfit/actions/workflows/tests.yml/badge.svg)](https://github.com/tromer-unb/yaehmop-bandfit/actions/workflows/tests.yml)
-[**What's new**](#whats-new-november-2026) · [**Graphical interface**](#graphical-interface-band_fit_guipy) · [**Fit YOUR CIF + PNG**](docs/FIT_YOUR_MATERIAL.md) · [**Guia em português**](docs/GUIA_RAPIDO_PT.md) · [Quick examples](#quick-start) · [SnS₂ / paper Fig. 4](#featured-example-sns₂--paper-figure-4) · [Shared transfer](docs/SHARED_FITTING.md) · [All six compounds](docs/CHALCOGENIDES.md) · [Carbon results](docs/BEST_RESULTS.md) · [All CLI flags](docs/CLI_REFERENCE.md)
+[**What's new**](#whats-new-november-2026) · [**Graphical interface**](#graphical-interface-band_fit_guipy) · [**Fit YOUR CIF + PNG**](docs/FIT_YOUR_MATERIAL.md) · [**Quick guide**](docs/QUICK_GUIDE.md) · [Quick examples](#quick-start) · [SnS₂ / paper Fig. 4](#featured-example-sns₂--paper-figure-4) · [Shared transfer](docs/SHARED_FITTING.md) · [All six compounds](docs/CHALCOGENIDES.md) · [Carbon results](docs/BEST_RESULTS.md) · [All CLI flags](docs/CLI_REFERENCE.md)
 
 The **original study** evaluates **six Ge/Sn chalcogenides** — **GeS, GeSe, GeTe, SnS₂, SnSe and SnTe** — with exactly matched **1V+1C, 2V+2C, 3V+3C and 4V+4C** reference/model windows. It also measures chemical leave-one-system-out transferability. **Graphene, phagraphene, diamond and graphite are later carbon extensions**, not the entire scope of this work.
 
@@ -18,7 +18,7 @@ The **original study** evaluates **six Ge/Sn chalcogenides** — **GeS, GeSe, Ge
 [Frozen evaluation on another CIF](docs/START_HERE.md#4-option-b-frozen-transfer-no-refit) ·
 [Fit one shared vector to a family](docs/FAMILY_FIT.md) ·
 [Ordinary PNG and internal bitplanes](docs/PNG_STANDARD.md) ·
-[Português](docs/GUIA_RAPIDO_PT.md).
+[Quick guide](docs/QUICK_GUIDE.md).
 
 ~~~bash
 # 1) Explore instantly, no electronic-structure calculation
@@ -140,7 +140,7 @@ python3 quick.py
 
 ## Fit YOUR OWN crystal: CIF + PNG → parameters → all EHT bands
 
-**New user? Start here:** [Complete copy-and-paste tutorial (English)](docs/FIT_YOUR_MATERIAL.md) · [Passo a passo em português](docs/GUIA_RAPIDO_PT.md).
+**New user? Start here:** [Complete copy-and-paste tutorial (English)](docs/FIT_YOUR_MATERIAL.md) · [Quick guide](docs/QUICK_GUIDE.md).
 
 Provide **structure.cif** + **bands.png** (or exact numeric CSV), edit one **file.ini** containing the plot energy limits and **correct reciprocal path**, and run:
 
