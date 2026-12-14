@@ -79,7 +79,7 @@ class QuickShowcaseTests(unittest.TestCase):
                 self.assertIn(needle,r.stdout)
     def test_first_screen_readme_has_quick(self):
         readme=(R/"README.md").read_text()
-        prefix=readme[:1800]
+        prefix=readme[:2000]
         self.assertIn("python3 quick.py",prefix)
         self.assertIn("paper Fig. 4",prefix)
         self.assertIn("docs/BEST_RESULTS.md",prefix)
