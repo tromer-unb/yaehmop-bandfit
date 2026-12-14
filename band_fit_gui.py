@@ -37,6 +37,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+import gui_i18n  # noqa: E402
 
 TOOLS = {
     "bands_fit": "USER_WORKFLOW/bands_fit.py",
@@ -444,6 +446,7 @@ def run_gui():
     from matplotlib.figure import Figure
 
     settings = QtCore.QSettings("yaehmop-bandfit", "band_fit_gui")
+    gui_i18n.set_language(os.environ.get("BANDFIT_LANG") or gui_i18n.default_language(settings.value("language")))
 
     # ------------------------------------------------------------- fields
     class Field(QtCore.QObject):
@@ -2193,6 +2196,14 @@ def run_gui():
             m.addSeparator()
             a = m.addAction("Quit")
             a.triggered.connect(self.close)
+            lm = self.menuBar().addMenu("&Language")
+            grp = QtGui.QActionGroup(lm)
+            for code, name in gui_i18n.LANGUAGES.items():
+                a = lm.addAction(name)          # language names are not translated
+                a.setCheckable(True)
+                a.setChecked(code == gui_i18n.language())
+                grp.addAction(a)
+                a.triggered.connect(lambda _=False, c=code: self._set_language(c))
             h = self.menuBar().addMenu("&Help")
             a = h.addAction("Manual (PDF)")
             a.triggered.connect(lambda: QtGui.QDesktopServices.openUrl(
@@ -2201,6 +2212,12 @@ def run_gui():
             a.triggered.connect(lambda: QtWidgets.QMessageBox.about(
                 self, "BandFit", "BandFit GUI — extended-Hückel (YAeHMOP) parameters fitted to band structures.\n"
                 "Each run is a call of the command-line tools; see the manual."))
+
+        def _set_language(self, code):
+            settings.setValue("language", code)
+            gui_i18n.set_language(code)
+            for w in QtWidgets.QApplication.topLevelWidgets():
+                gui_i18n.apply(w)
 
         def _bind(self):
             return settings.value("YAEHMOP_BIND", "") or os.environ.get("YAEHMOP_BIND", "")
@@ -2267,7 +2284,17 @@ def run_gui():
         QtWidgets.QMessageBox.critical(None, "BandFit", "Could not read the command-line options:\n" + r.stderr[-2000:])
         return 1
     w = Main(specs)
+    gui_i18n.Retranslator(app)
     w.show()
+    if os.environ.get("BANDFIT_I18N_DUMP"):     # developer: collect every English text of the tabs
+        for i in range(w.tabs.count()):
+            w.tabs.setCurrentIndex(i)
+            app.processEvents()
+        gui_i18n.apply(w)
+        gui_i18n.dump_seen()
+        print(w.windowTitle(), [a.title() for a in w.menuBar().findChildren(QtWidgets.QMenu)],
+              [w.tabs.list.item(i).text() for i in range(w.tabs.list.count())])
+        return 0
     shots = os.environ.get("BANDFIT_GUI_SELFTEST")
     if shots:                       # developer check: screenshots of every tab + one short real fit
         _selftest(app, w, Path(shots), QtCore)

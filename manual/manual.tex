@@ -1173,6 +1173,22 @@ transition metals, none for Zn/Cd/Hg (filled, deep $d$; empty $p$), $p$ and $d$ 
 python USER_WORKFLOW/soc_fit.py --dft-dir path/to/bands-soc --dft-code vasp \
   --from-fitting outputs/material/fitting/window-ga --outdir outputs/material_soc
 \end{lstlisting}
+\paragraph{Reusing the $\lambda$ (\cmd{--lambdas}).} \cmd{--lambdas soc\_parameters.txt} skips the optimization and rewrites
+all outputs with the $\lambda$ of an earlier fit, e.g.\ to regenerate the exports after a change of frame or of the
+position matrix.
+\begin{lstlisting}[style=sh]
+python USER_WORKFLOW/soc_fit.py --dft-dir path/to/bands-soc --dft-code vasp \
+  --from-fitting outputs/material/fitting/window-ga --lambdas old/soc_parameters.txt --outdir outputs/material_soc
+\end{lstlisting}
+\paragraph{Re-exporting old fits (\cmd{scripts/reexport\_frame.py}).} Fits made before commit c4a7fa0 wrote the lattice,
+$\mathbf R$ and the basis positions in the frame of the POSCAR, whereas \cmd{bind} orients its $p$, $d$ orbitals in the frame
+rebuilt from lengths and angles (bands are the same; optics and the position matrix are not). For each folder,
+\cmd{reexport\_frame.py} reruns the export with the saved \cmd{parameters\_huckel.dat}, $K$, radius and $k$ nodes and replaces
+\cmd{huckel-NP.dat}, \cmd{basis\_set-NP}, \cmd{huckel-NP\_r.dat}, \cmd{hamiltonian\_overlap\_k.dat}, \cmd{yaehmop\_matrices.bind}
+and \cmd{POSCAR}; files above 10~MB are gzipped. It needs \cmd{YAEHMOP\_BIND} and \cmd{YAEHMOP\_PARAM\_FILE}.
+\begin{lstlisting}[style=sh]
+python scripts/reexport_frame.py validation --jobs 12     # every folder with a huckel-NP.dat(.gz)
+\end{lstlisting}
 \paragraph{Outputs} (\cmd{OUTDIR/fitting-soc} or \cmd{--fitting-dir}): \cmd{soc\_parameters.txt} ($\lambda$ in eV per
 element and shell), \cmd{parameters\_huckel.dat} (the fixed EHT table), \cmd{huckel-SOC.dat} (WanTiBEXOS \cmd{SOC} format:
 header \cmd{SOC}, scissors, Fermi level 0, lattice vectors, $2n$, number of cells; complex \cmd{ReH ImH} and \cmd{S};

@@ -94,3 +94,12 @@ prints the equivalent command line, so a run set up in the interface can be repe
   examples, runs the fits shown in the figures (Al₂O₃ bilayer from SIESTA with the settings of the best
   validated fit; the MoS₂ picture of `examples/gui_mos2`; a family of the two silicon polymorphs) and saves
   screenshots of every task.
+
+## Language
+
+The interface is available in English, Português, Español, Deutsch, Français and Русский: menu **Language**
+(applied at once and remembered), or `BANDFIT_LANG=pt python band_fit_gui.py`; the first start follows the system
+language. The texts are in `assets/i18n/<code>.json` (English text → translation; a missing entry stays in English),
+loaded by `gui_i18n.py`. The help of the command-line options (tooltips read from argparse) and the run logs stay in
+English. To add a language: copy `assets/i18n/keys.json` as a template, translate, save as `<code>.json` and add the code
+to `LANGUAGES` in `gui_i18n.py`.
